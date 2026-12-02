@@ -1,0 +1,31 @@
+name: Construir NovaOS
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          df -h /
+
+      - name: Construir a ISO
+        run: sudo bash construir-novaos.sh
+
+      - name: Calcular checksum
+        run: sha256sum NovaOS.iso | tee NovaOS.iso.sha256
+
+      - name: Publicar ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-iso
+          path: |
+            NovaOS.iso
+            NovaOS.iso.sha256
+          compression-level: 0
+          retention-days: 14
